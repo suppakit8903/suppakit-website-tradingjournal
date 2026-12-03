@@ -49,7 +49,7 @@ button.rd{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600;mar
 .bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .bar2 label{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.bar2 label input{width:110px}.bar2 .r{margin-left:auto;display:flex;gap:8px}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-table{border-collapse:collapse;width:100%;min-width:1450px;font-size:13px}
+table{border-collapse:collapse;width:100%;min-width:1650px;font-size:13px}
 th{background:var(--hd);color:var(--hdt);text-align:right;padding:9px 8px;white-space:nowrap;font-weight:600}
 td{padding:8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
 th.l,td.l{text-align:left}td.n{white-space:normal;min-width:220px;max-width:300px;text-align:left}
@@ -96,7 +96,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="r"><button id="add">บันทึกไม้เทรด +</button><button id="im">นำเข้าข้อมูล</button><button id="ex">ส่งออกข้อมูล</button></div>
 </div>
 <div class="tw"><table><thead><tr>
-<th>ไม้ที่</th><th>วัน/เวลา</th><th class="l">คำสั่ง</th><th>ราคาเข้า (Entry)</th><th>จุดตัดขาดทุน (SL)</th><th>เป้าทำกำไร (TP)</th><th>ระยะ SL (จุด)</th><th>ระยะ TP (จุด)</th><th>R/R Ratio</th><th class="l">ชนะ/แพ้</th><th>กำไร/ขาดทุน ($)</th><th>Equity ($)</th><th>Peak ($)</th><th class="l">บันทึกย่อ / สภาพหน้างาน</th><th class="l">สิ่งที่จะปรับปรุงในเทรดครั้งหน้า</th><th></th>
+<th>ไม้ที่</th><th>วัน/เวลา</th><th class="l">คำสั่ง</th><th>ราคาเข้า (Entry)</th><th>จุดตัดขาดทุน (SL)</th><th>TP ตามแผน</th><th>ราคาปิดจริง</th><th>ระยะ SL (จุด)</th><th>ระยะ TP (จุด)</th><th>R/R ตามแผน</th><th>R ที่ได้จริง</th><th class="l">ชนะ/แพ้</th><th>กำไร/ขาดทุน ($)</th><th>Equity ($)</th><th>Peak ($)</th><th class="l">บันทึกย่อ / สภาพหน้างาน</th><th class="l">สิ่งที่จะปรับปรุงในเทรดครั้งหน้า</th><th></th>
 </tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 </div>
@@ -106,9 +106,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div><span class="lb">คำสั่ง</span><select id="fs" hidden><option>Buy</option><option>Sell</option></select><div class="seg" data-for="fs"><button type="button" data-v="Buy" class="s-buy">Buy</button><button type="button" data-v="Sell" class="s-sell">Sell</button></div></div>
 <label>ราคาเข้า (Entry)<input id="fe" type="number" step="any"></label>
 <label>จุดตัดขาดทุน (SL)<input id="fl" type="number" step="any"></label>
-<label>เป้าทำกำไร (TP) / ราคาที่ปิดจริง<input id="ft" type="number" step="any"></label>
-<div><span class="lb">ผล</span><select id="fr" hidden><option value="Win">Win</option><option value="Loss">Loss</option><option value="BE">BE</option></select><div class="seg" data-for="fr"><button type="button" data-v="Win" class="s-win">ชนะ</button><button type="button" data-v="Loss" class="s-loss">แพ้</button><button type="button" data-v="BE" class="s-be">เสมอ</button></div></div>
-<label class="s">กำไร/ขาดทุน ($) เว้นว่าง = คำนวณจากความเสี่ยง × R/R<input id="fp" type="number" step="any"></label>
+<label>TP ตามแผน (เป้าทำกำไร)<input id="ft" type="number" step="any"></label>
+<label>ราคาปิดจริง (เว้นว่าง = ปิดที่ TP/SL ตามผล)<input id="fcx" type="number" step="any"></label>
+<div class="s"><span class="lb">ผล</span><select id="fr" hidden><option value="Win">Win</option><option value="Loss">Loss</option><option value="BE">BE</option></select><div class="seg" data-for="fr"><button type="button" data-v="Win" class="s-win">ชนะ</button><button type="button" data-v="Loss" class="s-loss">แพ้</button><button type="button" data-v="BE" class="s-be">เสมอ</button></div></div>
+<label class="s">กำไร/ขาดทุน ($) เว้นว่าง = คำนวณจากความเสี่ยง × R ที่ได้จริง<input id="fp" type="number" step="any"></label>
+<p id="fpv" class="s" style="margin:0;font-size:13px;color:var(--mut)"></p>
 <label class="s">บันทึกย่อ / สภาพหน้างาน<textarea id="fn" rows="2"></textarea></label>
 <label class="s">สิ่งที่จะปรับปรุงในเทรดครั้งหน้า<textarea id="fi" rows="2"></textarea></label>
 </div><p id="er" class="neg" style="margin:10px 0 0" hidden></p><div class="r2"><button id="fx">ยกเลิก</button><button class="p" id="fv">บันทึก</button></div></dialog>
@@ -138,18 +140,23 @@ function theme(t){document.documentElement.dataset.theme=t;document.querySelecto
 let t0=null;try{t0=localStorage.getItem(TK)}catch(e){}
 theme(t0||(matchMedia("(prefers-color-scheme: dark)").matches?"black":"beige"));
 
+const rz=(t,risk)=>{const sl=Math.abs(t.entry-t.sl),tp=Math.abs(t.tp-t.entry),rr=sl?tp/sl:0,dir=t.side=="Sell"?-1:1;
+ const has=t.exit!==""&&t.exit!=null&&!isNaN(+t.exit);
+ const R=has?(sl?dir*(+t.exit-t.entry)/sl:0):(t.res=="Win"?rr:t.res=="Loss"?-1:0);
+ const pl=(t.pl===""||t.pl==null)?risk*R:+t.pl;
+ return{sl,tp,rr,R,pl,has}};
 function calc(j){
- let eq=+j.start,pk=eq,gw=0,gl=0,net=0,dd=0,rw=[];
+ let eq=+j.start,pk=eq,gw=0,gl=0,net=0,dd=0,rw=[],rwa=[],gap=0,gn=0;
  const rows=j.trades.map(t=>{
-  const sl=Math.abs(t.entry-t.sl),tp=Math.abs(t.tp-t.entry),rr=sl?tp/sl:0;
-  const pl=(t.pl===""||t.pl==null)?(t.res=="Win"?j.risk*rr:t.res=="Loss"?-j.risk:0):+t.pl;
-  eq+=pl;pk=Math.max(pk,eq);net+=pl;if(pl>0)gw+=pl;if(pl<0)gl-=pl;if(t.res=="Win")rw.push(rr);
+  const z=rz(t,j.risk),sl=z.sl,tp=z.tp,rr=z.rr;
+  const pl=z.pl;
+  eq+=pl;pk=Math.max(pk,eq);net+=pl;if(pl>0)gw+=pl;if(pl<0)gl-=pl;if(t.res=="Win"){rw.push(rr);rwa.push(z.R)}if(z.has&&t.res!="Loss"){gn++;gap+=j.risk*rr-pl}
   dd=Math.max(dd,pk?(pk-eq)/pk*100:0);
-  return{t,sl,tp,rr,pl,eq,pk};
+  return{t,sl,tp,rr,pl,eq,pk,R:z.R,has:z.has};
  });
  const n=rows.length,c=r=>rows.filter(x=>x.t.res==r).length,w=c("Win"),ds=j.trades.map(t=>Date.parse(t.date)).filter(x=>x);
  return{rows,n,w,l:c("Loss"),be:c("BE"),buy:rows.filter(x=>x.t.side=="Buy").length,net,gw,gl,dd,
-  gr:j.start?net/j.start*100:0,pf:gl?gw/gl:null,wr:n?w/n*100:0,arr:rw.length?rw.reduce((a,b)=>a+b,0)/rw.length:0,
+  gr:j.start?net/j.start*100:0,pf:gl?gw/gl:null,wr:n?w/n*100:0,arr:rw.length?rw.reduce((a,b)=>a+b,0)/rw.length:0,arrA:rwa.length?rwa.reduce((a,b)=>a+b,0)/rwa.length:0,gap,gn,
   days:ds.length?Math.round((Math.max(...ds)-Math.min(...ds))/864e5)+1:0};
 }
 function side(){
@@ -161,14 +168,14 @@ function render(){
  const pfv=a.pf==null?(a.gw?"∞":"-"):a.pf.toFixed(2),pfT=a.pf==null?"":a.pf>=2?" · แข็งแรง":a.pf>=1.5?" · ดี":" · ต้องปรับปรุง",ddT=a.n?(a.dd<=10?" · ความเสี่ยงต่ำ":a.dd<=15?" · ยอมรับได้":" · เสี่ยงสูง"):"";
  const k=(c,l,v,x,z)=>`<div class="cd ${c}"><small>${l}</small><b class="${z||""}">${v}</b>${x?`<i>${x}</i>`:""}</div>`;
  const sg=a.net>=0?"pos":"neg";
- $("gd").innerHTML=k("gr","Portfolio Growth (%)",a.gr.toFixed(2)+"%","",sg)+k("ar","Average R/R Ratio",a.arr.toFixed(2),"เฉลี่ยจากไม้ที่ชนะ")+k("wr","Win Rate (%)",a.wr.toFixed(1)+"%")
+ $("gd").innerHTML=k("gr","Portfolio Growth (%)",a.gr.toFixed(2)+"%","",sg)+k("ar","Average R/R Ratio",a.arr.toFixed(2),"ตามแผน เฉพาะไม้ชนะ · ได้จริง "+a.arrA.toFixed(2)+"R"+(a.gn?" · ปิดต่างจากแผน "+a.gn+" ไม้ ("+(a.gap>=0?"พลาด ":"เกิน ")+M(Math.abs(a.gap))+")":""))+k("wr","Win Rate (%)",a.wr.toFixed(1)+"%")
  +k("np","Net Profit ($)",M(a.net),"",sg)+k("dd","Max Drawdown (%)",a.dd.toFixed(2)+"%","ไม่เกิน 10–15% = ความเสี่ยงต่ำ"+ddT)+k("pf","Profit Factor",pfv,"&gt;1.5 = ดี &nbsp;&gt;2.0 = แข็งแรง"+pfT)
  +`<div class="cd wl"><div class="tri"><div><small>Total Wins</small><b class="pos">${a.w}</b></div><div><small>Total Losses</small><b class="neg">${a.l}</b></div><div><small>Total Break Even</small><b class="be">${a.be}</b></div></div></div>`
  +k("td","Total Days",a.days)
  +`<div class="cd tt sk"><div><small>Total Trades</small><b>${a.n}</b></div><div><small>Buy Trades</small><b>${a.buy}</b></div><div><small>Sell Trades</small><b>${a.n-a.buy}</b></div></div>`
  +`<div class="cd eqc"><small>Equity Curve</small><div class="lg"><span><u style="background:var(--acc)"></u>Equity</span><span><u style="background:var(--mut)"></u>Peak</span><span><u style="background:var(--loss);opacity:.4"></u>Drawdown</span></div><div id="eq"></div></div>`;
  $("tb").innerHTML=a.rows.length?a.rows.map((x,i)=>{const t=x.t,z=t.res=="Win"?"pos":t.res=="Loss"?"neg":"be";
-  return`<tr><td>${i+1}</td><td>${D(t.date)}</td><td class="l ${t.side=="Buy"?"pos":"neg"}"><b>${t.side}</b></td><td>${t.entry}</td><td>${t.sl}</td><td>${t.tp}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.rr.toFixed(2)}</td><td class="l ${z}"><b>${t.res}</b></td><td class="${x.pl>0?"pos":x.pl<0?"neg":""}">${x.pl?M(x.pl):"-"}</td><td>${M(x.eq)}</td><td>${M(x.pk)}</td><td class="n">${E(t.note)}</td><td class="n">${E(t.imp)}</td><td><button data-e="${t.id}">แก้</button> <button data-x="${t.id}" style="color:var(--loss)">ลบ</button></td></tr>`}).join(""):`<tr><td colspan="16" class="em">ยังไม่มีเทรด กด &quot;บันทึกไม้เทรด +&quot; เพื่อเพิ่มไม้แรก</td></tr>`;
+  return`<tr><td>${i+1}</td><td>${D(t.date)}</td><td class="l ${t.side=="Buy"?"pos":"neg"}"><b>${t.side}</b></td><td>${t.entry}</td><td>${t.sl}</td><td>${t.tp}</td><td>${t.exit!==""&&t.exit!=null?t.exit:"-"}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.rr.toFixed(2)}</td><td class="${x.R>0?"pos":x.R<0?"neg":""}">${x.R.toFixed(2)}R</td><td class="l ${z}"><b>${t.res}</b></td><td class="${x.pl>0?"pos":x.pl<0?"neg":""}">${x.pl?M(x.pl):"-"}</td><td>${M(x.eq)}</td><td>${M(x.pk)}</td><td class="n">${E(t.note)}</td><td class="n">${E(t.imp)}</td><td><button data-e="${t.id}">แก้</button> <button data-x="${t.id}" style="color:var(--loss)">ลบ</button></td></tr>`}).join(""):`<tr><td colspan="18" class="em">ยังไม่มีเทรด กด &quot;บันทึกไม้เทรด +&quot; เพื่อเพิ่มไม้แรก</td></tr>`;
  chart(a);
 }
 function chart(a){
@@ -199,7 +206,7 @@ window.addEventListener("resize",()=>chart(calc(J())));
 
 function open_(id){
  eid=id;const t=J().trades.find(x=>x.id==id)||{date:new Date().toLocaleDateString("sv-SE"),side:"Buy",res:"Win"};
- er("");$("cal").hidden=true;$("fd").value=D(t.date);$("fs").value=t.side;$("fe").value=t.entry??"";$("fl").value=t.sl??"";$("ft").value=t.tp??"";$("fr").value=t.res;$("fp").value=t.pl??"";$("fn").value=t.note||"";$("fi").value=t.imp||"";segs();$("dg").showModal();
+ er("");$("cal").hidden=true;$("fd").value=D(t.date);$("fs").value=t.side;$("fe").value=t.entry??"";$("fl").value=t.sl??"";$("ft").value=t.tp??"";$("fcx").value=t.exit??"";$("fr").value=t.res;$("fp").value=t.pl??"";$("fn").value=t.note||"";$("fi").value=t.imp||"";segs();pv();$("dg").showModal();
 }
 function ask(m,f){$("cm").textContent=m;cb=f;$("cf").showModal()}
 $("add").onclick=()=>open_(null);
@@ -209,7 +216,7 @@ $("fv").onclick=()=>{
  const dv=P2($("fd").value);
  if(!dv){er("วันที่ไม่ถูกต้อง กรอกเป็น วว/ดด/ปปปป เช่น 28/11/2026");return}
  if(isNaN(e)||isNaN(l)||isNaN(tp)){er("กรอก Entry, SL และ TP ให้ครบ");return}
- const j=J(),t={id:eid||String(Date.now()+Math.random()),date:dv,side:$("fs").value,entry:e,sl:l,tp:tp,res:$("fr").value,pl:$("fp").value===""?"":parseFloat($("fp").value),note:$("fn").value,imp:$("fi").value};
+ const j=J(),t={id:eid||String(Date.now()+Math.random()),date:dv,side:$("fs").value,entry:e,sl:l,tp:tp,res:$("fr").value,exit:$("fcx").value===""?"":parseFloat($("fcx").value),pl:$("fp").value===""?"":parseFloat($("fp").value),note:$("fn").value,imp:$("fi").value};
  if(eid)j.trades=j.trades.map(x=>x.id==eid?t:x);else j.trades.push(t);
  save();render();$("dg").close();
 };
@@ -236,8 +243,8 @@ const dl=async(name,txt)=>{if(!window.claude){try{const u=URL.createObjectURL(ne
 $("ex").onclick=()=>{xmsg("");$("xd").showModal()};$("xz").onclick=()=>$("xd").close();
 $("xc").onclick=()=>{
  const j=J(),a=calc(j),q=s=>'"'+String(s||"").replace(/"/g,'""')+'"';
- const h=["ไม้ที่","วันที่","คำสั่ง","Entry","SL","TP","ระยะ SL","ระยะ TP","R/R","ผล","P/L","Equity","Peak","บันทึกย่อ","ปรับปรุงครั้งหน้า"];
- const r=a.rows.map((x,i)=>[i+1,D(x.t.date),x.t.side,x.t.entry,x.t.sl,x.t.tp,x.sl,x.tp,x.rr.toFixed(2),x.t.res,x.pl.toFixed(2),x.eq.toFixed(2),x.pk.toFixed(2),q(x.t.note),q(x.t.imp)].join(","));
+ const h=["ไม้ที่","วันที่","คำสั่ง","Entry","SL","TP ตามแผน","ราคาปิดจริง","ระยะ SL","ระยะ TP","R/R ตามแผน","R ที่ได้จริง","ผล","P/L","Equity","Peak","บันทึกย่อ","ปรับปรุงครั้งหน้า"];
+ const r=a.rows.map((x,i)=>[i+1,D(x.t.date),x.t.side,x.t.entry,x.t.sl,x.t.tp,x.t.exit==null?"":x.t.exit,x.sl,x.tp,x.rr.toFixed(2),x.R.toFixed(2),x.t.res,x.pl.toFixed(2),x.eq.toFixed(2),x.pk.toFixed(2),q(x.t.note),q(x.t.imp)].join(","));
  dl((j.title||"journal")+".csv","\ufeff"+h.join(",")+"\n"+r.join("\n"),"text/csv");
 };
 $("xj").onclick=()=>dl("trade-journal-backup.json",JSON.stringify(S),"application/json");
@@ -261,7 +268,12 @@ $("cal").onclick=e=>{e.preventDefault();const b=e.target.closest("button");if(!b
  else if(b.dataset.d){$("fd").value=D(b.dataset.d);$("cal").hidden=true}};
 $("dg").addEventListener("click",e=>{if(!e.target.closest("#cal,#fc"))$("cal").hidden=true});
 function segs(){document.querySelectorAll(".seg").forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v==v))})}
-document.querySelectorAll(".seg").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;$(g.dataset.for).value=b.dataset.v;segs()});
+document.querySelectorAll(".seg").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;$(g.dataset.for).value=b.dataset.v;segs();pv()});
+function pv(){const e=parseFloat($("fe").value),l=parseFloat($("fl").value),tp=parseFloat($("ft").value),x=$("fcx").value===""?"":parseFloat($("fcx").value),p=$("fp").value===""?"":parseFloat($("fp").value);
+ if(isNaN(e)||isNaN(l)||isNaN(tp)){$("fpv").textContent="";return}
+ const r=$("fr").value,z=rz({entry:e,sl:l,tp:tp,exit:x,side:$("fs").value,res:r,pl:p},J().risk);
+ $("fpv").textContent="R/R ตามแผน "+z.rr.toFixed(2)+" · R ที่ได้จริง "+z.R.toFixed(2)+"R · กำไร/ขาดทุน "+M(z.pl)+(z.has&&((z.R>0&&r=="Loss")||(z.R<0&&r=="Win"))?" · ⚠ ผลที่เลือกไม่ตรงกับราคาปิดจริง":"")}
+["fe","fl","ft","fcx","fp"].forEach(i=>$(i).addEventListener("input",pv));
 render();
 </script>
 </body>
