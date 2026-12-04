@@ -49,7 +49,7 @@ button.rd{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:600;mar
 .bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .bar2 label{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.bar2 label input{width:110px}.bar2 .r{margin-left:auto;display:flex;gap:8px}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-table{border-collapse:collapse;width:100%;min-width:1650px;font-size:13px}
+table{border-collapse:collapse;width:100%;min-width:1900px;font-size:13px}
 th{background:var(--hd);color:var(--hdt);text-align:right;padding:9px 8px;white-space:nowrap;font-weight:600}
 td{padding:8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
 th.l,td.l{text-align:left}td.n{white-space:normal;min-width:220px;max-width:300px;text-align:left}
@@ -71,6 +71,24 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 6px;font-weight:600}
 .seg button.on{color:#fff;border-color:transparent}
 .seg .s-buy.on{background:#2f6bd9}.seg .s-sell.on,.seg .s-loss.on{background:#d64545}.seg .s-win.on{background:#2e9d5b}.seg .s-be.on{background:#3b78c4}
+
+.seg .s-y.on{background:#2e9d5b}.seg .s-n.on{background:#d64545}.seg .s-u.on{background:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:999px;font-size:12px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.tg{display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.an{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;margin-bottom:14px}
+.an h3{margin:0 0 6px;font-size:14px}.an p{margin:6px 0 0;font-size:11px;color:var(--mut)}
+.mw{overflow-x:auto}
+.cd .mt b{font-size:inherit;display:inline;line-height:inherit}
+.mt{min-width:0;font-size:12.5px}
+.mt th{background:none;color:var(--mut);font-size:11.5px;padding:4px 6px}
+.mt td{padding:5px 6px}
+.mt tr:nth-child(even) td{background:none}
+@media(max-width:1100px){.an{grid-template-columns:1fr}}
+
+.bk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--acc);border-left-width:5px;border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:13px}
+.bk[hidden]{display:none}.bk.bad{border-color:var(--loss)}.bk span{flex:1;min-width:220px}
 </style>
 </head>
 <body>
@@ -82,6 +100,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <button class="sw sww" data-t="white" title="ขาว"></button><button class="sw k" data-t="black" title="ดำ"></button><button class="sw b" data-t="beige" title="เบจ"></button></div>
 </aside>
 <main class="w">
+<div id="bk" class="bk" hidden><span id="bkm"></span><button class="p" id="bkb">สำรอง JSON ตอนนี้</button><button id="bkz">เตือนใหม่พรุ่งนี้</button></div>
 <div class="hd">
 <input id="tt" class="ti" placeholder="ชื่อ Journal">
 <label>ตลาด/สินทรัพย์<input id="mk"></label>
@@ -90,13 +109,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <button class="rd" id="ca">ล้างทั้งหมด</button>
 </div>
 <div class="gd" id="gd"></div>
+<div class="an" id="an"></div>
 <div class="bar2">
 <label>ทุนเริ่มต้น ($)<input id="st" type="number" step="any"></label>
 <label>ความเสี่ยง/ไม้ ($)<input id="rk" type="number" step="any"></label>
 <div class="r"><button id="add">บันทึกไม้เทรด +</button><button id="im">นำเข้าข้อมูล</button><button id="ex">ส่งออกข้อมูล</button></div>
 </div>
 <div class="tw"><table><thead><tr>
-<th>ไม้ที่</th><th>วัน/เวลา</th><th class="l">คำสั่ง</th><th>ราคาเข้า (Entry)</th><th>จุดตัดขาดทุน (SL)</th><th>TP ตามแผน</th><th>ราคาปิดจริง</th><th>ระยะ SL (จุด)</th><th>ระยะ TP (จุด)</th><th>R/R ตามแผน</th><th>R ที่ได้จริง</th><th class="l">ชนะ/แพ้</th><th>กำไร/ขาดทุน ($)</th><th>Equity ($)</th><th>Peak ($)</th><th class="l">บันทึกย่อ / สภาพหน้างาน</th><th class="l">สิ่งที่จะปรับปรุงในเทรดครั้งหน้า</th><th></th>
+<th>ไม้ที่</th><th>วัน/เวลา</th><th class="l">คำสั่ง</th><th>ราคาเข้า (Entry)</th><th>จุดตัดขาดทุน (SL)</th><th>TP ตามแผน</th><th>ราคาปิดจริง</th><th>ระยะ SL (จุด)</th><th>ระยะ TP (จุด)</th><th>R/R ตามแผน</th><th>R ที่ได้จริง</th><th class="l">ชนะ/แพ้</th><th>กำไร/ขาดทุน ($)</th><th>Equity ($)</th><th>Peak ($)</th><th class="l">ตามแผน?</th><th class="l">แท็กสาเหตุ</th><th class="l">บันทึกย่อ / สภาพหน้างาน</th><th class="l">สิ่งที่จะปรับปรุงในเทรดครั้งหน้า</th><th></th>
 </tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 </div>
@@ -111,6 +131,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="s"><span class="lb">ผล</span><select id="fr" hidden><option value="Win">Win</option><option value="Loss">Loss</option><option value="BE">BE</option></select><div class="seg" data-for="fr"><button type="button" data-v="Win" class="s-win">ชนะ</button><button type="button" data-v="Loss" class="s-loss">แพ้</button><button type="button" data-v="BE" class="s-be">เสมอ</button></div></div>
 <label class="s">กำไร/ขาดทุน ($) เว้นว่าง = คำนวณจากความเสี่ยง × R ที่ได้จริง<input id="fp" type="number" step="any"></label>
 <p id="fpv" class="s" style="margin:0;font-size:13px;color:var(--mut)"></p>
+<div class="s"><span class="lb">เข้าเทรดตามแผน/กฎของระบบหรือไม่</span><select id="fpl" hidden><option value=""></option><option value="Yes">Yes</option><option value="No">No</option></select><div class="seg" data-for="fpl"><button type="button" data-v="Yes" class="s-y">ตามแผน</button><button type="button" data-v="No" class="s-n">ไม่ตามแผน</button><button type="button" data-v="" class="s-u">ไม่ระบุ</button></div></div>
+<div class="s"><span class="lb">แท็กสาเหตุ (เลือกได้หลายอัน)</span><div id="ftg" class="chips"></div><div style="display:flex;gap:6px;margin-top:6px"><input id="ftn" maxlength="30" placeholder="เพิ่มแท็กใหม่ แล้วกด Enter" autocomplete="off"><button type="button" id="fta" style="flex:none">เพิ่ม</button></div></div>
 <label class="s">บันทึกย่อ / สภาพหน้างาน<textarea id="fn" rows="2"></textarea></label>
 <label class="s">สิ่งที่จะปรับปรุงในเทรดครั้งหน้า<textarea id="fi" rows="2"></textarea></label>
 </div><p id="er" class="neg" style="margin:10px 0 0" hidden></p><div class="r2"><button id="fx">ยกเลิก</button><button class="p" id="fv">บันทึก</button></div></dialog>
@@ -124,11 +146,29 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script>
 const K="tj2",TK="tj2_theme",$=i=>document.getElementById(i);
 const mk=n=>({id:String(Date.now())+Math.floor(Math.random()*1e4),title:"Trade Journal "+n,market:"",tf:"",note:"",start:1000,risk:10,trades:[]});
-let S=null,eid=null,cb=null;
+let S=null,eid=null,cb=null,sf=false;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.journals)||!S.journals.length){const j=mk(1);S={journals:[j],cur:j.id}}
 const J=()=>S.journals.find(j=>j.id==S.cur)||S.journals[0];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));sf=false}catch(e){sf=true}bk()};
+const BK="tj2_bk",hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h};
+const rb=()=>{try{return JSON.parse(localStorage.getItem(BK))||{}}catch(e){return{}}};
+const wb=o=>{try{localStorage.setItem(BK,JSON.stringify(Object.assign(rb(),o)))}catch(e){}};
+const tot=()=>S.journals.reduce((q,j)=>q+j.trades.length,0);
+const markBk=t=>{wb({t:Date.now(),h:hs(t),n:tot(),z:0});bk()};
+function bk(){
+ const el=$("bk");if(!el||!S)return;
+ const b=rb(),now=Date.now(),n=tot();let m="",bad=false;
+ if(sf){m="⚠ บันทึกลงเบราว์เซอร์ไม่ได้ ข้อมูลจะหายเมื่อปิดหน้านี้ กดสำรอง JSON ทันที";bad=true}
+ else if(n&&!(b.z>now)){
+  if(!b.t)m="ยังไม่เคยสำรองข้อมูล ("+n+" ไม้) ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องแล้วจะหาย";
+  else if(b.h!==hs(JSON.stringify(S))){const d=Math.floor((now-b.t)/864e5),a=n-(b.n||0);
+   if(d>=7)m="สำรองล่าสุดเมื่อ "+d+" วันก่อน และมีการเปลี่ยนแปลงตั้งแต่นั้น";
+   else if(a>=5)m="เพิ่มไม้ใหม่ "+a+" ไม้ นับจากการสำรองล่าสุด"}
+ }
+ el.hidden=!m;el.classList.toggle("bad",bad);$("bkm").textContent=m;$("bkz").hidden=bad;
+}
+const bkup=()=>{const t=JSON.stringify(S);dl("trade-journal-backup.json",t).then(ok=>{if(ok===true)markBk(t);else if(ok===false&&!$("xd").open)$("xd").showModal()})};
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const M=v=>v<0?"($"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+")":"$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const z2=n=>String(n).padStart(2,"0");
@@ -175,8 +215,24 @@ function render(){
  +`<div class="cd tt sk"><div><small>Total Trades</small><b>${a.n}</b></div><div><small>Buy Trades</small><b>${a.buy}</b></div><div><small>Sell Trades</small><b>${a.n-a.buy}</b></div></div>`
  +`<div class="cd eqc"><small>Equity Curve</small><div class="lg"><span><u style="background:var(--acc)"></u>Equity</span><span><u style="background:var(--mut)"></u>Peak</span><span><u style="background:var(--loss);opacity:.4"></u>Drawdown</span></div><div id="eq"></div></div>`;
  $("tb").innerHTML=a.rows.length?a.rows.map((x,i)=>{const t=x.t,z=t.res=="Win"?"pos":t.res=="Loss"?"neg":"be";
-  return`<tr><td>${i+1}</td><td>${D(t.date)}</td><td class="l ${t.side=="Buy"?"pos":"neg"}"><b>${t.side}</b></td><td>${t.entry}</td><td>${t.sl}</td><td>${t.tp}</td><td>${t.exit!==""&&t.exit!=null?t.exit:"-"}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.rr.toFixed(2)}</td><td class="${x.R>0?"pos":x.R<0?"neg":""}">${x.R.toFixed(2)}R</td><td class="l ${z}"><b>${t.res}</b></td><td class="${x.pl>0?"pos":x.pl<0?"neg":""}">${x.pl?M(x.pl):"-"}</td><td>${M(x.eq)}</td><td>${M(x.pk)}</td><td class="n">${E(t.note)}</td><td class="n">${E(t.imp)}</td><td><button data-e="${t.id}">แก้</button> <button data-x="${t.id}" style="color:var(--loss)">ลบ</button></td></tr>`}).join(""):`<tr><td colspan="18" class="em">ยังไม่มีเทรด กด &quot;บันทึกไม้เทรด +&quot; เพื่อเพิ่มไม้แรก</td></tr>`;
- chart(a);
+  return`<tr><td>${i+1}</td><td>${D(t.date)}</td><td class="l ${t.side=="Buy"?"pos":"neg"}"><b>${t.side}</b></td><td>${t.entry}</td><td>${t.sl}</td><td>${t.tp}</td><td>${t.exit!==""&&t.exit!=null?t.exit:"-"}</td><td>${x.sl}</td><td>${x.tp}</td><td>${x.rr.toFixed(2)}</td><td class="${x.R>0?"pos":x.R<0?"neg":""}">${x.R.toFixed(2)}R</td><td class="l ${z}"><b>${t.res}</b></td><td class="${x.pl>0?"pos":x.pl<0?"neg":""}">${x.pl?M(x.pl):"-"}</td><td>${M(x.eq)}</td><td>${M(x.pk)}</td><td class="l ${t.plan=="Yes"?"pos":t.plan=="No"?"neg":""}">${t.plan=="Yes"?"ตามแผน":t.plan=="No"?"ไม่ตามแผน":"-"}</td><td class="n">${(t.tags||[]).map(g=>`<span class="tg">${E(g)}</span>`).join("")||"-"}</td><td class="n">${E(t.note)}</td><td class="n">${E(t.imp)}</td><td><button data-e="${t.id}">แก้</button> <button data-x="${t.id}" style="color:var(--loss)">ลบ</button></td></tr>`}).join(""):`<tr><td colspan="20" class="em">ยังไม่มีเทรด กด &quot;บันทึกไม้เทรด +&quot; เพื่อเพิ่มไม้แรก</td></tr>`;
+ an(a);bk();chart(a);
+}
+const PRE=["โดนกวาด LIQ","SL แคบไป","ไม่เห็น IDM","เข้าสวนแท่งใหญ่"];let ts=[];
+const allTags=()=>{const s=[...PRE];J().trades.forEach(t=>(t.tags||[]).forEach(x=>{if(!s.includes(x))s.push(x)}));ts.forEach(x=>{if(!s.includes(x))s.push(x)});return s};
+function tgs(){$("ftg").innerHTML=allTags().map(x=>`<button type="button" class="chip${ts.includes(x)?" on":""}" data-g="${E(x)}">${E(x)}</button>`).join("")}
+function addTag(){const v=$("ftn").value.trim().slice(0,30);if(!v)return;const k=allTags().find(x=>x.toLowerCase()==v.toLowerCase())||v;if(!ts.includes(k))ts.push(k);$("ftn").value="";tgs()}
+$("ftg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.g;ts=ts.includes(g)?ts.filter(x=>x!=g):ts.concat(g);tgs()};
+$("fta").onclick=addTag;$("ftn").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();addTag()}};
+const st_=rs=>{const n=rs.length,w=rs.filter(x=>x.t.res=="Win").length,net=rs.reduce((q,x)=>q+x.pl,0);return{n,w,net,R:n?rs.reduce((q,x)=>q+x.R,0)/n:0}};
+const cl=v=>v>0?"pos":v<0?"neg":"";
+function an(a){
+ const rs=a.rows,g=[["Yes","ตามแผน","pos"],["No","ไม่ตามแผน","neg"],["","ยังไม่ระบุ",""]];
+ const pr=g.map(([k,l,c])=>{const s=st_(rs.filter(x=>(x.t.plan||"")==k));return`<tr><td class="l ${c}"><b>${l}</b></td><td>${s.n}</td><td>${s.n?(s.w/s.n*100).toFixed(0)+"%":"-"}</td><td>${s.n?s.R.toFixed(2)+"R":"-"}</td><td class="${cl(s.net)}">${s.n?M(s.net):"-"}</td></tr>`}).join("");
+ const m={};rs.forEach(x=>(x.t.tags||[]).forEach(k=>(m[k]=m[k]||[]).push(x)));
+ const tr=Object.entries(m).map(([k,v])=>Object.assign({k,l:v.filter(x=>x.t.res=="Loss").length},st_(v))).sort((p,q)=>p.net-q.net);
+ $("an").innerHTML=`<div class="cd"><h3>ตามแผน vs ไม่ตามแผน</h3><div class="mw"><table class="mt"><thead><tr><th class="l"></th><th>ไม้</th><th>Win Rate</th><th>เฉลี่ย R</th><th>Net P/L</th></tr></thead><tbody>${pr}</tbody></table></div></div>`
+ +`<div class="cd"><h3>สาเหตุที่ทำให้เสียเงิน (เรียงจากเสียมากสุด)</h3>${tr.length?`<div class="mw"><table class="mt"><thead><tr><th class="l">แท็ก</th><th>ไม้</th><th>แพ้</th><th>Net P/L</th></tr></thead><tbody>${tr.map(x=>`<tr><td class="l">${E(x.k)}</td><td>${x.n}</td><td>${x.l}</td><td class="${cl(x.net)}">${M(x.net)}</td></tr>`).join("")}</tbody></table></div><p>ไม้ที่มีหลายแท็กถูกนับซ้ำในทุกแท็ก จึงนำยอดแต่ละแถวมารวมกันไม่ได้ · จำนวนไม้ยังน้อย อย่าเพิ่งสรุปเป็นข้อเท็จจริง</p>`:`<div class="em" style="padding:14px">ยังไม่มีแท็ก กด &quot;แก้&quot; ที่ไม้เดิมเพื่อติดแท็กสาเหตุ</div>`}</div>`;
 }
 function chart(a){
  const box=$("eq");if(!box)return;
@@ -206,7 +262,7 @@ window.addEventListener("resize",()=>chart(calc(J())));
 
 function open_(id){
  eid=id;const t=J().trades.find(x=>x.id==id)||{date:new Date().toLocaleDateString("sv-SE"),side:"Buy",res:"Win"};
- er("");$("cal").hidden=true;$("fd").value=D(t.date);$("fs").value=t.side;$("fe").value=t.entry??"";$("fl").value=t.sl??"";$("ft").value=t.tp??"";$("fcx").value=t.exit??"";$("fr").value=t.res;$("fp").value=t.pl??"";$("fn").value=t.note||"";$("fi").value=t.imp||"";segs();pv();$("dg").showModal();
+ er("");$("cal").hidden=true;$("fd").value=D(t.date);$("fs").value=t.side;$("fe").value=t.entry??"";$("fl").value=t.sl??"";$("ft").value=t.tp??"";$("fcx").value=t.exit??"";$("fr").value=t.res;$("fp").value=t.pl??"";$("fn").value=t.note||"";$("fi").value=t.imp||"";$("fpl").value=t.plan||"";ts=(t.tags||[]).slice();$("ftn").value="";tgs();segs();pv();$("dg").showModal();
 }
 function ask(m,f){$("cm").textContent=m;cb=f;$("cf").showModal()}
 $("add").onclick=()=>open_(null);
@@ -216,7 +272,7 @@ $("fv").onclick=()=>{
  const dv=P2($("fd").value);
  if(!dv){er("วันที่ไม่ถูกต้อง กรอกเป็น วว/ดด/ปปปป เช่น 28/11/2026");return}
  if(isNaN(e)||isNaN(l)||isNaN(tp)){er("กรอก Entry, SL และ TP ให้ครบ");return}
- const j=J(),t={id:eid||String(Date.now()+Math.random()),date:dv,side:$("fs").value,entry:e,sl:l,tp:tp,res:$("fr").value,exit:$("fcx").value===""?"":parseFloat($("fcx").value),pl:$("fp").value===""?"":parseFloat($("fp").value),note:$("fn").value,imp:$("fi").value};
+ const j=J(),t={id:eid||String(Date.now()+Math.random()),date:dv,side:$("fs").value,entry:e,sl:l,tp:tp,res:$("fr").value,exit:$("fcx").value===""?"":parseFloat($("fcx").value),pl:$("fp").value===""?"":parseFloat($("fp").value),note:$("fn").value,imp:$("fi").value,plan:$("fpl").value,tags:ts.slice()};
  if(eid)j.trades=j.trades.map(x=>x.id==eid?t:x);else j.trades.push(t);
  save();render();$("dg").close();
 };
@@ -236,22 +292,22 @@ $("st").oninput=()=>{J().start=+$("st").value||0;save();render()};
 $("rk").oninput=()=>{J().risk=+$("rk").value||0;save();render()};
 
 const xmsg=m=>{$("xm").textContent=m||"";$("xm").hidden=!m};
-const dl=async(name,txt)=>{if(!window.claude){try{const u=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));const l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);xmsg("")}catch(e){xmsg("ดาวน์โหลดไม่สำเร็จ")}return}
+const dl=async(name,txt)=>{if(!window.claude){try{const u=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));const l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);xmsg("");return true}catch(e){xmsg("ดาวน์โหลดไม่สำเร็จ");return false}}
  let d=null;try{d=window.claude?await claude.use("downloads"):null}catch(e){}
- if(!d){xmsg("ดาว์นโหลดไม่ได้ในมุมมองนี้ ลองเปิดหน้านี้ผ่านเบราว์เซอร์บนคอมพิวเตอร์");return}
- try{await d.save({filename:name,data:txt});xmsg("")}catch(e){if(!e||e.code!="declined")xmsg("บันทึกไฟล์ไม่สำเร็จ ("+((e&&e.code)||"error")+")")}};
+ if(!d){xmsg("ดาว์นโหลดไม่ได้ในมุมมองนี้ ลองเปิดหน้านี้ผ่านเบราว์เซอร์บนคอมพิวเตอร์");return false}
+ try{await d.save({filename:name,data:txt});xmsg("");return true}catch(e){if(!e||e.code!="declined"){xmsg("บันทึกไฟล์ไม่สำเร็จ ("+((e&&e.code)||"error")+")");return false}return null}};
 $("ex").onclick=()=>{xmsg("");$("xd").showModal()};$("xz").onclick=()=>$("xd").close();
 $("xc").onclick=()=>{
  const j=J(),a=calc(j),q=s=>'"'+String(s||"").replace(/"/g,'""')+'"';
- const h=["ไม้ที่","วันที่","คำสั่ง","Entry","SL","TP ตามแผน","ราคาปิดจริง","ระยะ SL","ระยะ TP","R/R ตามแผน","R ที่ได้จริง","ผล","P/L","Equity","Peak","บันทึกย่อ","ปรับปรุงครั้งหน้า"];
- const r=a.rows.map((x,i)=>[i+1,D(x.t.date),x.t.side,x.t.entry,x.t.sl,x.t.tp,x.t.exit==null?"":x.t.exit,x.sl,x.tp,x.rr.toFixed(2),x.R.toFixed(2),x.t.res,x.pl.toFixed(2),x.eq.toFixed(2),x.pk.toFixed(2),q(x.t.note),q(x.t.imp)].join(","));
+ const h=["ไม้ที่","วันที่","คำสั่ง","Entry","SL","TP ตามแผน","ราคาปิดจริง","ระยะ SL","ระยะ TP","R/R ตามแผน","R ที่ได้จริง","ผล","P/L","Equity","Peak","ตามแผน?","แท็กสาเหตุ","บันทึกย่อ","ปรับปรุงครั้งหน้า"];
+ const r=a.rows.map((x,i)=>[i+1,D(x.t.date),x.t.side,x.t.entry,x.t.sl,x.t.tp,x.t.exit==null?"":x.t.exit,x.sl,x.tp,x.rr.toFixed(2),x.R.toFixed(2),x.t.res,x.pl.toFixed(2),x.eq.toFixed(2),x.pk.toFixed(2),x.t.plan=="Yes"?"ตามแผน":x.t.plan=="No"?"ไม่ตามแผน":"",q((x.t.tags||[]).join(" | ")),q(x.t.note),q(x.t.imp)].join(","));
  dl((j.title||"journal")+".csv","\ufeff"+h.join(",")+"\n"+r.join("\n"),"text/csv");
 };
-$("xj").onclick=()=>dl("trade-journal-backup.json",JSON.stringify(S),"application/json");
+$("xj").onclick=bkup;$("bkb").onclick=bkup;$("bkz").onclick=()=>{wb({z:Date.now()+864e5});bk()};
 $("xi").onclick=()=>$("fl2").click();$("im").onclick=()=>$("fl2").click();
 $("fl2").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!Array.isArray(d.journals)||!d.journals.length||!d.journals.every(j=>j&&j.id&&Array.isArray(j.trades)))throw 0;
-  $("xd").close();ask("นำเข้าไฟล์สำรองนี้? ข้อมูลปัจจุบันทั้งหมดจะถูกแทนที่",()=>{S=d;if(!S.journals.some(j=>j.id==S.cur))S.cur=S.journals[0].id;save();render()})}
+  $("xd").close();ask("นำเข้าไฟล์สำรองนี้? ข้อมูลปัจจุบันทั้งหมดจะถูกแทนที่",()=>{S=d;if(!S.journals.some(j=>j.id==S.cur))S.cur=S.journals[0].id;save();render();markBk(JSON.stringify(S))})}
   catch(x){xmsg("ไฟล์ไม่ถูกต้อง ใช้ได้เฉพาะไฟล์สำรอง JSON ที่ส่งออกจากหน้านี้");if(!$("xd").open)$("xd").showModal()}};rd.readAsText(f);e.target.value=""};
 $("fd").oninput=e=>{if(e.inputType&&e.inputType.startsWith("delete"))return;let v=$("fd").value.replace(/[^\d/]/g,"");if(/^\d{2}$/.test(v)||/^\d{1,2}\/\d{2}$/.test(v))v+="/";$("fd").value=v};
 const MN=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
